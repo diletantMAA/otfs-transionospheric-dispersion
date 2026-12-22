@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "OTFS Transionospheric Dispersion Simulation Suite"
+version: 1.0.0
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/diletantMAA/otfs-transionospheric-dispersion"
+authors:
+  - family-names: "Malyutin"
+    given-names: "Alexander A."
+    affiliation: "JSC RIE PROTEK, Voronezh, Russia"
+  - family-names: "Portnichenko"
+    given-names: "Mikhail D."
+    affiliation: "JSC RIE PROTEK, Voronezh, Russia"
+  - family-names: "Zyuzin"
+    given-names: "Alexander N."
+    affiliation: "JSC RIE PROTEK, Voronezh, Russia"

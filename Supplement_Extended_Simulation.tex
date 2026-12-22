@@ -1,0 +1,155 @@
+%% ===================================================================
+%% Техническое приложение к открытому репозиторию программ моделирования
+%% (Supplementary Material & Extended Simulation Results)
+%% ===================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage[left=2.0cm,right=2.0cm,top=2.0cm,bottom=2.0cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[hidelinks]{hyperref}
+\usepackage{tempora}
+
+\captionsetup[figure]{name={Рис.~S\hspace{-0.15em}},labelsep=period,font=small}
+\captionsetup[table]{name={Таблица~S\hspace{-0.15em}},labelsep=period,font=small,singlelinecheck=false,justification=raggedright}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\sinc}{sinc}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\SNR}{\mathrm{SNR}}
+\newcommand{\TEC}{\mathrm{TEC}}
+\newcommand{\CRB}{\mathrm{CRB}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Математическое и алгоритмическое обеспечение программного комплекса моделирования широкополосных трансионосферных каналов с модуляцией OTFS\par}
+
+\vspace{0.4em}
+{\normalsize\itshape (Расширенное техническое приложение и дополнительные результаты вычислительного эксперимента)\par}
+
+\vspace{0.6em}
+{\normalsize\bfseries А.\,А.~Малютин, М.\,Д.~Портниченко, А.\,Н.~Зюзин\par}
+{\small АО «НВП „ПРОТЕК“», г.~Воронеж, Россия\par}
+\end{center}
+
+\vspace{0.5em}
+\hrule
+\vspace{0.6em}
+
+\begin{small}
+\noindent\textbf{Аннотация документа.} Настоящее приложение содержит аналитические выводы расчётных соотношений, реализованных в открытом пакете программ на языке MATLAB (\texttt{ionosphere\_channel\_model.m}, \texttt{otfs\_mod\_demod.m}, \texttt{ea\_omp\_parametric\_gnss.m}, \texttt{compute\_fim\_barankin.m}), а также результаты расширенных вычислительных экспериментов для пяти частотных диапазонов космических радиосистем (VHF, P, UHF, L и S), не вошедшие в основной объём журнальной публикации.
+\end{small}
+
+\vspace{0.4em}
+\hrule
+\vspace{0.8em}
+
+%% ===================================================================
+\section{Аналитическое вычисление производных параметрического словаря и предобусловливание матрицы Якоби}
+
+В модуле \texttt{ea\_omp\_parametric\_gnss.m} для каждого $m$-го луча параметрический атом в области задержки определяется дискретным обратным преобразованием Фурье от центрированной фазовой характеристики:
+\begin{equation}\label{eq:s_atom}
+\boldsymbol{\Psi}(\tau_m, s_m, b_m) = \mathbf{E}_{\text{ДПФ}}^T \mathbf{h}_{\text{freq}}(\tau_m, s_m, b_m), \qquad
+[\mathbf{E}_{\text{ДПФ}}]_{n,\kappa} = \frac{1}{N}\exp\!\left(j\frac{2\pi n\kappa}{N}\right),
+\end{equation}
+где $n = 0,\dots,N-1$, $\kappa = 0,\dots,N_g-1$, а элементы частотного вектора имеют вид:
+\begin{equation}\label{eq:s_hfreq}
+[\mathbf{h}_{\text{freq}}]_n = \exp\!\left[-j\left(2\pi\left(\tau_m - \frac{1}{12}b_m B^2\right)\xi_n + \pi s_m \xi_n^2 + \frac{2\pi}{3}b_m\xi_n^3\right)\right], \qquad
+\xi_n = \left(n - \frac{N}{2}\right)\frac{B}{N}.
+\end{equation}
+Введение корректирующего слагаемого $-\frac{1}{12}b_m B^2$ в линейный член фазы ортогонализует кубическую поправку относительно группового времени запаздывания на симметричном интервале $[-B/2, B/2]$, поскольку интеграл $\int_{-B/2}^{B/2} \xi \left(\xi^3 - \frac{3}{20}B^2\xi\right) d\xi$ и среднеквадратичный линейный тренд ГВЗ компенсируются.
+
+Частные производные вектора~\eqref{eq:s_atom} по размерным параметрам $(\tau_m, s_m, b_m)$ равны:
+\begin{equation}\label{eq:s_derivs}
+\frac{\partial\boldsymbol{\Psi}}{\partial\tau_m} = \mathbf{E}_{\text{ДПФ}}^T \big((-j2\pi\boldsymbol{\xi})\odot \mathbf{h}_{\text{freq}}\big), \quad
+\frac{\partial\boldsymbol{\Psi}}{\partial s_m} = \mathbf{E}_{\text{ДПФ}}^T \big((-j\pi\boldsymbol{\xi}^{\odot 2})\odot \mathbf{h}_{\text{freq}}\big), \quad
+\frac{\partial\boldsymbol{\Psi}}{\partial b_m} = \mathbf{E}_{\text{ДПФ}}^T \left(\left(-j\frac{2\pi}{3}\Big(\boldsymbol{\xi}^{\odot 3} - \frac{B^2}{4}\boldsymbol{\xi}\Big)\right)\odot \mathbf{h}_{\text{freq}}\right),
+\end{equation}
+где $\odot$~--- поэлементное умножение Адамара.
+
+При непосредственном формировании матрицы Гессе приближения Гаусса~--- Ньютона $\Re\{\mathbf{G}_m^H \mathbf{G}_m\}$ в единицах СИ ($\xi_n \sim 10^8$~Гц) нормы столбцов~\eqref{eq:s_derivs} различаются на $8\text{--}16$ порядков, вследствие чего число обусловленности матрицы $\Re\{\mathbf{G}_m^H \mathbf{G}_m\}$ достигает $\mathrm{cond} \sim 10^{30}$ и обращение матрицы в арифметике двойной точности IEEE~754 теряет устойчивость. Для устранения плохой обусловленности в коде введено диагональное масштабирование на степени полосы сигнала $B$:
+\begin{equation}\label{eq:s_precond}
+\tilde{\mathbf{G}}_m = \mathbf{G}_m \mathbf{S}_B, \qquad
+\mathbf{S}_B = \diag\!\left(B^{-1},\, B^{-2},\, B^{-3}\right),
+\end{equation}
+что соответствует переходу к безразмерной частоте $\tilde{\xi}_n = \xi_n / B \in [-0{,}5;\, 0{,}5]$ и безразмерным приращениям $\Delta\tilde{\tau}_m = B\Delta\tau_m$, $\Delta\tilde{s}_m = B^2\Delta s_m$, $\Delta\tilde{b}_m = B^3\Delta b_m$. Число обусловленности нормированной матрицы $\Re\{\tilde{\mathbf{G}}_m^H \tilde{\mathbf{G}}_m\}$ не превышает $12\text{--}18$ при любых значениях полосы $B$ и ПЭС, а размерный шаг обновления восстанавливается умножением на $\mathbf{S}_B$:
+\begin{equation}\label{eq:s_gn_scaled}
+\Delta\boldsymbol{\vartheta}_m = \mathbf{S}_B \left(\Re\!\left\{\tilde{\mathbf{G}}_m^H \tilde{\mathbf{G}}_m\right\} + \mu\mathbf{I}_3\right)^{-1} \Re\!\left\{\tilde{\mathbf{G}}_m^H \mathbf{e}_m\right\},
+\end{equation}
+где $\mu = 10^{-6}$~--- параметр демпфирования Левенберга~--- Марквардта.
+
+%% ===================================================================
+\section{Междиапазонный анализ дисперсионных искажений (диапазоны VHF, P, UHF, L и S)}
+
+В модуле \texttt{ionosphere\_channel\_model.m} реализован расчёт дисперсионных параметров с удержанием трёх приближений геометрической оптики ($\alpha_1, \alpha_2, \alpha_3$) для двухпараметрического профиля Эпштейна с эффективной толщиной $H_{\text{эф}} = 220$~км. Для слоя Эпштейна интегралы квадрата и куба электронной концентрации аналитически выражаются через максимум концентрации $N_m$ и полное электронное содержание $N_t$:
+\begin{equation}\label{eq:s_epstein_moments}
+\int_s N_e^2(z)\,dz = \frac{2}{3} N_m N_t, \qquad
+\int_s N_e^3(z)\,dz = \frac{8}{15} N_m^2 N_t.
+\end{equation}
+
+В табл.~S\ref{tab:s_multiband} представлена сводка расчётных параметров канала при полосе сигнала $B = 100$~МГц, вертикальном ПЭС $25$~TECU и угле места космического аппарата $\theta_S = 15^\circ$ (геометрический фактор наклонности $2{,}548$, наклонное ПЭС $N_t = 63{,}69$~TECU), полученная при запуске скрипта \texttt{run\_all\_figures.m}.
+
+\begin{table}[h!]
+\centering
+\caption{Сводка дисперсионных характеристик трансионосферного канала по пяти частотным диапазонам ($B = 100$~МГц, $\TEC_{\text{vert}} = 25$~TECU, $\theta_S = 15^\circ$, $\TEC_{\text{накл}} = 63{,}69$~TECU)}
+\label{tab:s_multiband}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lccccccc@{}}
+\toprule
+Диапазон ($f_p$) & $|s_l|$, нс/МГц & $b_l$, пс/МГц$^2$ & Полоса когерентности $B_{k,l}$, МГц & Коэфф. дисперсности $p_l$ & Ширина шлейфа $W_l$, отсч. & Потери пика $q_l$, дБ & Рабочая зона приёмника \\
+\midrule
+VHF ($150$~МГц) & $50{,}950$ & $510{,}90$ & $3{,}12$   & $32{,}01$ & $383{,}47$ & $25{,}84$ & Зона~III (глубокая дисперсия) \\
+P ($430$~МГц)   & $2{,}155$  & $7{,}52$   & $15{,}19$  & $6{,}58$  & $13{,}66$  & $11{,}35$ & Зона~III (полный EA-OMP) \\
+UHF ($600$~МГц) & $0{,}793$  & $1{,}98$   & $25{,}04$  & $3{,}99$  & $5{,}46$   & $7{,}37$  & Зона~III (полный EA-OMP) \\
+L ($1200$~МГц)  & $0{,}099$  & $0{,}12$   & $70{,}84$  & $1{,}41$  & $1{,}53$   & $1{,}84$  & Зона~I (базовый EA-OMP) \\
+S ($2200$~МГц)  & $0{,}016$  & $0{,}01$   & $175{,}85$ & $0{,}57$  & $1{,}08$   & $0{,}35$  & Зона~I (дисперсия пренебрежима) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+На рис.~S\ref{fig:s1},~\textit{а} показана зависимость эффективной ширины дисперсионного шлейфа $W_m$ от угла места космического аппарата $\theta_S \in [5^\circ; 85^\circ]$ при $f_p = 600$~МГц и $B = 100$~МГц для трёх уровней ионизации ($\TEC_{\text{vert}} = 15, 30, 45$~TECU). При снижении угла места с зенита ($\theta_S = 85^\circ$) до малых углов ($\theta_S = 10^\circ$) ширина шлейфа возрастает более чем в $2{,}5$~раза, переводя канал из области слабой дисперсии в Зону~III. На рис.~S\ref{fig:s1},~\textit{б} приведена относительная погрешность вычисления наклона ГВЗ $s_l$ в первом ($\alpha_1$) и втором ($\alpha_1, \alpha_2$) приближениях относительно полного третьего приближения в функции относительной частоты $f_p / f_{\text{кр}}$. График численно подтверждает критериальные границы $\hat{f} = 6{,}0$ и $\hat{f} = 4{,}5$: при $\hat{f} < 4{,}5$ погрешность высокочастотного приближения превышает $2\text{--}5\,\%$, что требует учёта старших моментов профиля концентрации~\eqref{eq:s_epstein_moments}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_supp1_elev_bands.pdf}
+\caption{Геометрические и электродинамические факторы трансионосферной дисперсии: \textit{а}~--- зависимость эффективной ширины шлейфа $W_m$ от угла места космического аппарата $\theta_S$ ($f_p = 600$~МГц, $B = 100$~МГц); \textit{б}~--- относительная погрешность расчёта наклона ГВЗ в 1-м и 2-м приближениях по отношению к 3-му приближению в зависимости от относительной частоты $f_p / f_{\text{кр}}$}
+\label{fig:s1}
+\end{figure}
+
+%% ===================================================================
+\section{Исследование скорости сходимости итераций Гаусса~--- Ньютона, влияния дробного Доплера и перекрытия лучей}
+
+На рис.~S\ref{fig:s2},~\textit{а} приведены кривые сходимости нормированной среднеквадратичной ошибки оценки канала по итерациям метода Гаусса~--- Ньютона $r = 1,\dots,12$ при наличии внешней инициализации от контура ГНСС ($\Delta\TEC_{\text{ГНСС}} = 2{,}5$ и $5{,}0$~TECU) и при «слепом» старте с нулевыми начальными условиями ($s^{(0)} = b^{(0)} = 0$). Подача начального приближения от приёмника ГНСС обеспечивает начальный выигрыш $4\text{--}5{,}5$~дБ уже на первой итерации и позволяет достичь стационарной полки точности за $5\text{--}6$ итераций вместо $11\text{--}12$ при слепой инициализации.
+
+На рис.~S\ref{fig:s2},~\textit{б} показано влияние дробного доплеровского сдвига $\delta\lambda = \nu_m M T - \mathrm{round}(\nu_m M T) \in \{0;\, 0{,}25;\, 0{,}50\}$. Поскольку доплеровское растекание через ядро Дирихле ортогонально оси задержки $\kappa$, форма дисперсионного атома $\boldsymbol{\Psi}(\tau_m, s_m, b_m)$ вдоль оси задержки сохраняется, и энергетические потери в наихудшем случае полуцелого доплеровского сдвига ($\delta\lambda = 0{,}50$) не превышают $1{,}4\text{--}1{,}6$~дБ.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_supp2_frac_doppler_gn.pdf}
+\caption{Анализ алгоритмической устойчивости двухконтурного оценивания: \textit{а}~--- зависимость текущей ошибки оценки $\mathrm{NMSE}$ от номера итерации Гаусса~--- Ньютона $r$ при различной погрешности инициализации ГНСС ($\SNR_p = 22$~дБ); \textit{б}~--- влияние дробного доплеровского сдвига $\delta\lambda$ на точность оценки канала}
+\label{fig:s2}
+\end{figure}
+
+На рис.~S\ref{fig:s3},~\textit{а} исследована эффективность третьего этапа алгоритма~--- весового масштабирования блоков словаря штрафным множителем $\chi_m^{-1/2}$ в функции нормированного разноса групповых задержек сближающихся лучей $B\Delta\tau_{12} / W_m$. При частичном перекрытии шлейфов ($0{,}6 \le B\Delta\tau_{12} / W_m \le 1{,}5$) введение штрафной функции снижает ошибку оценивания на $3{,}5\text{--}5{,}2$~дБ за счёт предотвращения захвата энергии более слабого луча на жадном шаге. На рис.~S\ref{fig:s3},~\textit{б} приведены кривые $\mathrm{NMSE}(\SNR_p)$ при изменении числа лучей в канале $L \in \{2, 3, 4\}$, подтверждающие сохранение высокой точности восстановления во всём диапазоне типичной ионосферной многолучевости.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_supp3_multipath_overlap.pdf}
+\caption{Разрешение перекрывающихся многолучевых компонент: \textit{а}~--- зависимость ошибки оценки $\mathrm{NMSE}$ от нормированного разноса задержек лучей $B\Delta\tau_{12}/W_m$ без штрафной функции ($\chi_m = 1$) и со штрафным масштабированием $\chi_m^{-1/2}$; \textit{б}~--- кривые $\mathrm{NMSE}$ при различном числе лучей $L = 2, 3, 4$}
+\label{fig:s3}
+\end{figure}
+
+\end{document}

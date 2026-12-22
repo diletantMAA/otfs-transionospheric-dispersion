@@ -1,0 +1,33 @@
+{
+  "title": "OTFS Transionospheric Dispersion Simulation Suite (MATLAB Source Code and Technical Supplement)",
+  "upload_type": "software",
+  "description": "Open-source MATLAB simulation suite and extended mathematical supplement for modeling, parameter estimation, and two-loop adaptive compensation of nonlinear frequency dispersion in wideband transionospheric satellite communication links (5G/6G NTN, LEO/MEO) and spaceborne synthetic aperture radars (VHF, P, UHF, L, S bands) with OTFS modulation.",
+  "creators": [
+    {
+      "name": "Malyutin, Alexander A.",
+      "affiliation": "JSC \"RIE 'PROTEK'\", Voronezh, Russia"
+    },
+    {
+      "name": "Portnichenko, Mikhail D.",
+      "affiliation": "JSC \"RIE 'PROTEK'\", Voronezh, Russia"
+    },
+    {
+      "name": "Zyuzin, Alexander N.",
+      "affiliation": "JSC \"RIE 'PROTEK'\", Voronezh, Russia"
+    }
+  ],
+  "keywords": [
+    "transionospheric radio channel",
+    "frequency dispersion",
+    "total electron content",
+    "coherence bandwidth",
+    "OTFS modulation",
+    "delay-Doppler domain",
+    "compressed sensing",
+    "Cramer-Rao bound",
+    "Barankin bound",
+    "MATLAB"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}
