@@ -1,6 +1,7 @@
 # OTFS Transionospheric Dispersion Simulation Suite
 # Программный комплекс моделирования широкополосного трансионосферного канала с модуляцией OTFS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25537209.svg)](https://doi.org/10.5281/zenodo.25537209)
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2021a%2B%20%7C%20R2025b-blue.svg)](https://www.mathworks.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -86,3 +87,4 @@ run('run_all_figures.m')
 
 1. *Малютин А. А., Портниченко М. Д., Зюзин А. Н.* Оценка параметров и адаптивная компенсация нелинейной частотной дисперсии в широкополосных трансионосферных каналах с модуляцией OTFS // Физика волновых процессов и радиотехнические системы. — 2026.
 2. *Малютин А. А., Портниченко М. Д., Зюзин А. Н.* Оценка параметров широкополосного трансионосферного канала с OTFS модуляцией // X Всероссийская микроволновая конференция (23–27 ноября 2026 г., Москва): аннотации к докладам. — М.: ИРЭ им. В. А. Котельникова РАН, 2026. — С. 27.
+3. *Malyutin A. A., Portnichenko M. D., Zyuzin A. N.* OTFS Transionospheric Dispersion Simulation Suite (MATLAB Source Code and Technical Supplement), v1.0.0. — Zenodo, 2026. — DOI: [https://doi.org/10.5281/zenodo.25537209](https://doi.org/10.5281/zenodo.25537209).
